@@ -8,23 +8,36 @@ format: html
 А. Prevalence
 Исследование распространенности инфекции Helicobacter pylori среди взрослого населения
 Дизайн: поперечное исследование
-Популяция: взрослые люди в возрасте 18-65 лет проживающие в определенном регионе
+Популяция: взрослые люди в возрасте 18-65 лет включительно, проживающие в определенном регионе
 Вмешательство: отсутствует (так как исследование наблюдательное)
-Исход: наличие инфекции Helicobacter pylori с помощью дыхательного уреазного теста
+Исход: наличие активной инфекции Helicobacter pylori с помощью дыхательного уреазного теста
 
 B. Incidence
 Исследование возникновения новых случаев рака желудка у пациентов с инфекцией Helicobacter pylori
 Дизайн: Проспективное когортное исследование 
-Популяция: взрослые люди с инфекцией Helicobacter pylori, у которых на момент исследования нет рака желудка
+Популяция: взрослые люди 18–65 лет включительно с подтверждённой инфекцией Helicobacter pylori, у которых на момент включения нет рака желудка
 Вмешательство: отсутствует (так как исследование наблюдательное)
 Исход: впервые диагностированный рак желудка
+Период наблюдения: 10 лет с момента включения участников в исследование
 
 # 2 Используйте датасет df_cancer.csv для оценки incidence и incidence rate общего количества онкологии и по видам
 ```{r}
 library(tidyverse)
-df_cancer <- read_csv2("Ирина Соколова - df_cancer.csv", locale = locale(decimal_mark = "."))
-df_cancer <- df_cancer |>
-    mutate(Start_month = as.numeric(Start_month))
+
+df_cancer <- read_delim(
+    "Ирина Соколова - df_cancer.csv",
+    delim = ";",
+    locale = locale(
+        decimal_mark = ".",
+        grouping_mark = ","
+    ),
+    col_types = cols(
+        ID = col_double(),
+        Start_month = col_double(),
+        End_month = col_double(),
+        DS = col_character()
+    )
+)
 ```
 
 Оценка incidence общего количества онкологии
@@ -67,16 +80,16 @@ df_cancer |>
 
 Оценка incidence rate по видам рака
 ```{r}
-df_cancer <- df_cancer |>
-    mutate(follow_up = End_month - Start_month)
+total_person_time <- sum(df_cancer$End_month - df_cancer$Start_month)
 
 df_cancer |>
-     filter(DS != "Health") |>
+    filter(DS != "Health") |>
     group_by(DS) |>
     summarise(
         cases = n(),
-        person_time = sum(follow_up),
-        incidence_rate = cases/person_time
+        person_time = total_person_time,
+        incidence_rate = cases / person_time,
+        incidence_rate_1000 = incidence_rate * 1000
     )
 ```
 
